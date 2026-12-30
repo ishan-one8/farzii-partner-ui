@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Farzii Partner</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Outfit;src:url(media/outfit.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:#f3ece6;color:#27110a;font:500 15px/1.4 Outfit,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 12px}
+#phones{display:flex;gap:40px;justify-content:center}
+figure{margin:0;width:calc(414px*var(--k));height:calc(868px*var(--k))}
+.phone{width:414px;height:868px;padding:12px;border-radius:64px;background:#070201;box-shadow:0 0 0 2px #2c1a12,0 0 0 5px #a27a5e,0 0 0 6.5px #3b241a;transform:scale(var(--k));transform-origin:0 0}
+.screen{position:relative;width:390px;height:844px;border-radius:52px;overflow:hidden;background:#ffca3a;isolation:isolate}
+iframe{width:390px;height:844px;border:0;display:block}
+.status{position:absolute;z-index:1;inset:0 0 auto;height:40px;padding:4px 32px;display:flex;align-items:center;font:650 15px system-ui;font-variant-numeric:tabular-nums;pointer-events:none}
+.status::after{content:"";position:absolute;left:50%;top:13px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#050507}
+.screen::after{content:"";position:absolute;left:50%;bottom:7px;width:120px;height:4.5px;margin-left:-60px;border-radius:4px;background:#27110a;pointer-events:none}
+nav,.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+nav{background:#fff;border-radius:40px;padding:4px}
+button{font:inherit;font-weight:600;color:inherit;border:0;border-radius:40px;min-height:44px;padding:0 20px;background:none;cursor:pointer}
+nav [aria-pressed=true]{background:#27110a;color:#fff}
+.tools button{background:#fff}
+button:focus-visible{outline:3px solid #27110a;outline-offset:2px}
+#codes{margin:0;text-align:center;min-height:1.4em}
+#codes b{font-size:18px;letter-spacing:.08em}
+@media(min-width:960px){nav{display:none}}
+@media(max-width:959px){figure:not(.on){display:none}}
+</style>
+</head>
+<body>
+<nav aria-label="Which app to show"><button type="button" data-show="rider" aria-pressed="true">Rider</button><button type="button" data-show="kitchen" aria-pressed="false">Kitchen</button></nav>
+<div id="phones">
+<figure id="rider" class="on"><div class="phone"><div class="screen"><span class="status" aria-hidden="true"></span><iframe title="Rider" allow="autoplay" src="app.html?as=rider&amp;frame"></iframe></div></div></figure>
+<figure id="kitchen"><div class="phone"><div class="screen"><span class="status" aria-hidden="true"></span><iframe title="Kitchen" allow="autoplay" src="app.html?as=kitchen&amp;frame"></iframe></div></div></figure>
+</div>
+<p id="codes" role="status"></p>
+<div class="tools"><button type="button" id="add">Add a sample order</button><button type="button" id="reset">Start over</button></div>
+<script type="module">
+import {addOrder,reset,customerCodes} from './sample-api.js';
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+// The phones keep their true shape and shrink as a whole to fit the window.
+const fit=()=>{const two=innerWidth>=960;document.body.style.setProperty('--k',Math.max(.5,Math.min(1,(innerHeight-(two?150:205))/868,(innerWidth-(two?80:36))/(two?868:414))));};
+fit();addEventListener('resize',fit);
+for(const b of all('[data-show]'))b.onclick=()=>{for(const o of all('[data-show]')){o.setAttribute('aria-pressed',o===b);$('#'+o.dataset.show).classList.toggle('on',o===b);}};
+// The customer's side of the last step. Only the customer has this in the real app.
+const tell=()=>{
+    const codes=customerCodes(),p=$('#codes');
+    if(p.dataset.for!==(p.dataset.for=JSON.stringify(codes)))p.replaceChildren(...codes.length?codes.flatMap(c=>{const b=document.createElement('b');b.textContent=c.code;return [c.name+'’s delivery code: ',b,' '];}):['The customer’s delivery code shows here once the rider has the package.']);
+    const time=new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true}).replace(/ ?[ap]m/i,'');
+    for(const s of all('.status'))if(s.textContent!==time)s.textContent=time;
+};
+tell();setInterval(tell,1000);addEventListener('storage',tell);
+const reload=()=>{for(const f of all('iframe'))f.contentWindow.location.reload();};
+$('#add').onclick=addOrder;
+$('#reset').onclick=()=>{reset();reload();};
+</script>
+</body>
+</html>
