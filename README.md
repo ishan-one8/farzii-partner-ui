@@ -25,18 +25,15 @@ Open http://localhost:8000. Any other static server works too. Opening the file 
 
 ## Customer
 
-| Home | Track order | Dress him up |
+| Home | See all | Track order |
 | --- | --- | --- |
-| ![Home](docs/home.png) | ![Track order](docs/track.png) | ![Dress him up](docs/dress.png) |
+| ![Home](docs/home.png) | ![All food categories](docs/categories.png) | ![Track order](docs/track.png) |
 
-The first "i" in the logo is a stick man, and he does the delivering.
-
-- **Pick him up and drop him on a dish.** He adds it to the cart.
-- **Tap the logo to spin the thali.** It lands on a dish that suits the time of day.
-- **Scroll the street.** Each restaurant is a shopfront, and he rides past on his scooter.
-- **Slide to order.** He drives to the customer as you slide.
-- **Dress him up.** What he wears shows in the logo, on the street and on his scooter.
-- **Gaddha Run.** A pothole-jumping game to play while the food cooks.
+- Swipe through full-width offers. The 3,000-step breakfast offer demonstrates the design only. It does not collect activity data or issue rewards.
+- Tap **See all** or swipe past the last banner to open all categories.
+- **Pick for me** suggests a dish. **Order again** rebuilds a past basket at current prices.
+- The scooter appears when you add a dish. Slide it to place a sample order.
+- Use **Track** to follow a live order. Reduced motion turns off autoplay and transitions.
 
 Order from Udupi Corner to see it arrive in the kitchen and rider apps. The other kitchens accept and cook on their own, then wait for the rider.
 
@@ -74,15 +71,5 @@ Accept an order, tick off dishes while cooking, then mark the food ready. The ki
 | `app.js` | Starts one app, handles taps and refreshes every 6 seconds |
 | `sample-api.js`, `sample-menu.js` | The made-up orders and menus. Replace these to use a real server |
 | `customer/app.js` | Customer screens |
-| `customer/shop.js` | The logo scene, the shopfronts, the thali and the slide to order |
-| `customer/buddy.js`, `customer/logo.js` | The stick man: how he moves, and how he is drawn |
-| `customer/play.js` | His wardrobe and Gaddha Run |
-| `customer/road.js`, `customer/door.js` | The tracking scene and the address map |
-
-## Connect a real server
-
-`app.js` and `customer/app.js` call `api(role, path, body, method)` for everything. Replace the import from `sample-api.js` with a function that takes the same arguments, calls your server and returns the JSON reply. `sample-api.js` shows the shape of each reply. `index.html` also uses that file for its sample buttons, so it stays a preview page.
-
-## Credits
-
-Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, © [OpenMapTiles](https://openmaptiles.org), served by [OpenFreeMap](https://openfreemap.org). The Outfit, Geist and Inter fonts are under the SIL Open Font License, included in `media`.
+| `customer/shop.js`, `customer/clay.js` | Home offers, the 3D characters and the cart |
+| `customer/road.js`, `customer/door.js` | Tracking and the address map |

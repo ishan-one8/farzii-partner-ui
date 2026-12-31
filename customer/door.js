@@ -1,8 +1,8 @@
-// Pick the delivery door on a map. The hungry i from the logo is the pin: move
+// Pick the delivery door on a map. The stick man is the pin: move
 // the map until they stand at your door. Coordinates are typed by hand only when
 // the map cannot load.
 import {createMap,placed} from '../map.js';
-import {customerMark} from './logo.js';
+import {clay} from './clay.js';
 import {buzz} from '../feel.js';
 
 let open=null;
@@ -10,7 +10,7 @@ export const closeDoor=()=>{open?.stop();open=null;};
 export function doorMap(form,start){
     closeDoor();
     const box=form.querySelector('.door-map'),{lat,lng,area}=form.elements,map=open=createMap();
-    box.innerHTML='<span class="you" aria-hidden="true"><i></i><b>'+customerMark+'</b></span><p class="spot" role="status">Finding the map</p>';
+    box.innerHTML='<span class="you" aria-hidden="true"><i></i><b>'+clay('shrug')+'</b></span><p class="spot" role="status">Finding the map</p>';
     box.prepend(map.el);map.el.classList.add('open','choose');
     const words=box.querySelector('.spot');
     let known=placed({lat:parseFloat(lat.value),lng:parseFloat(lng.value)}),ready=false,rest;

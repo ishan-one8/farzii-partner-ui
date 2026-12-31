@@ -2,10 +2,8 @@
 // ../sample-api.js.
 import {api as ask_} from '../sample-api.js';
 import {tripView,mountTrip,light} from './road.js';
-import {pair} from './logo.js';
-import {scene,isLive,opening,roof,awning,thali,daylight,courier,toss,lift,morph,orderSlide,doorstep,riding,plates,welcome,lunchbox} from './shop.js';
-import {meet,show as showBuddy} from './buddy.js';
-import {wear,choose as dressIn,surprise,wardrobe,fitted,funRow,gaddha,play} from './play.js';
+import {him} from './clay.js';
+import {lead,now,isLive,opening,press,morph,added,orderSlide,riding,plates,welcome,cover} from './shop.js';
 import {settle} from '../feel.js';
 const storage={
     getItem:key=>sessionStorage.getItem('farzii:'+key),
@@ -48,7 +46,7 @@ const drawings = {
 const icon = (name, cl = '') => `<svg class="icon ${name} ${cl}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${drawings[name]}</svg>`;
 const button = (act, label, html, cls = '') => `<button type="button" class="${cls}" data-do="${act}" aria-label="${esc(label)}">${html}</button>`;
 function picture(id,name,cls=''){
-    const content=id?'<img alt="" loading="lazy" src="'+id+'">':'<span class="placeholder">'+lunchbox+'</span>';
+    const content=id?'<img alt="" loading="lazy" src="'+id+'">':'<span class="placeholder">'+cover+'</span>';
     return `<span class="photo ${cls}" role="img" aria-label="${esc(name)}">${content}</span>`;
 }
 
@@ -56,7 +54,7 @@ function picture(id,name,cls=''){
 document.addEventListener('error',event=>{
     if(event.target instanceof HTMLImageElement){
         const frame=event.target.closest('.photo');
-        if(frame)frame.innerHTML='<span class="placeholder">'+lunchbox+'</span>';
+        if(frame)frame.innerHTML='<span class="placeholder">'+cover+'</span>';
     }
 },true);
 const spot = id => restaurants.find(r => r.id === id);
@@ -104,7 +102,7 @@ async function loadMenu(address,{change=false,remember=null}={}){
 }
 function describeMenu({items,...r},address){
     const dishes=items.map(d=>({...d,name:esc(d.name),group:esc(d.category),description:esc(d.description||''),keywords:'',
-        price:d.price??Math.min(...d.portions.map(p=>p.price)),photo:d.image||''}));
+        price:d.price??Math.min(...d.portions.map(p=>p.price)),photo:d.image||(d.id==='dosa'?'media/food/dosa.svg':'')}));
     return {...r,name:esc(r.name),types:r.cuisines.map(esc),dishes,veg:dishes.every(d=>d.veg),minutes:r.prepMinutes,
         distance:Math.hypot(r.lat-address.lat,(r.lng-address.lng)*.975)*111.2};
 }
@@ -189,7 +187,6 @@ function profile(){
     dialog('Your profile',`<div class="me"><span class="face" aria-hidden="true">${esc((name||'F').slice(0,1).toUpperCase())}</span><p><b>${esc(name)}</b>${contact?.phone?'<br>'+esc(contact.phone):''}</p></div>
         <a class="option row" href="#orders">${icon('orders')}<span>Your orders</span>${icon('next')}</a>
         ${row('location','Delivery address','pin')}
-        ${row('wardrobe','Dress up the stick man','heart')}
         ${row('contact',contact?.phone?'Edit contact, '+contact.phone:'Add delivery contact','user')}
         <h3 class="favourites-title">Your favourites</h3>
         ${favourites?'<div class="favs">'+favourites+'</div>':'<p>Tap the heart on a restaurant menu to save it here.</p>'}
@@ -218,46 +215,71 @@ function sortBy(list, f) {
 }
 const qualifies = (r, f) => (!f.veg || r.veg) && (!f.fast || r.minutes < 30);
 // The symbol is a drawing's name, or the two people from the logo.
-const blank = (title,text,act='reset',label='Clear filters',symbol=pair('wait'),also='') => `<div class="blank">${symbol[0]==='<'?symbol:icon(symbol)}<h2>${title}</h2><p>${text}</p>${button(act,label,label,'outline')}${also}</div>`;
+const blank = (title,text,act='reset',label='Clear filters',symbol=him('shrug'),also='') => `<div class="blank">${symbol[0]==='<'?symbol:icon(symbol)}<h2>${title}</h2><p>${text}</p>${button(act,label,label,'outline')}${also}</div>`;
 
 const facts=r=>`<p class="meta"><span>${icon('clock')}${duration(r)}</span><span>${distance(r)}</span><span>${r.types[0]}</span></p>`;
+const heart=r=>{
+    const kept=state.favourites.includes(r.id);
+    return button('keep:'+r.id,(kept?'Remove ':'Save ')+r.name,icon('heart'),'keep'+(kept?' saved':''));
+};
 function card(r) {
-    const far=r.distance.toFixed(1),unit='km';
     return `<article class="restaurant${r.open?'':' shut'}">
-    <a class="restaurant-link" href="#menu/${r.id}">${roof(r.id)}
-      <div class="line"><h2>${r.name}</h2>${rating(r)}</div>
-      <p class="meta"><span>${icon('clock')}${duration(r)}</span><span>${r.types[0]}</span></p>${awning(r.id)}
+    <a class="restaurant-link" href="#menu/${r.id}">
+      <div class="line"><h2>${r.name}</h2>${rating(r)}</div>${facts(r)}
     </a>
     <div class="tiles">${r.dishes.map(d=>`<a href="#menu/${r.id}/${d.id}">
         ${picture(d.photo,d.name)}
         <strong>${d.name}</strong><b>₹${d.price}</b>
-    </a>`).join('')}</div><div class="tarmac"><span class="mile" role="img" aria-label="${distance(r)}"><b>${far}</b>${unit}</span></div></article>`;
+    </a>`).join('')}</div>${heart(r)}</article>`;
 }
-const plate=cat=>'<span class="plate">'+(plates[cat]?'<img src="media/dishes/'+plates[cat]+'.webp" alt="" loading="lazy">':picture(cat,cat))+'</span>';
+const plate=cat=>'<span class="plate">'+(plates[cat]?'<img src="media/dishes/'+plates[cat]+'.webp" alt="" loading="lazy">':'<img src="media/food/dosa.svg" alt="" loading="lazy">')+'</span>';
+// Keep shortcuts useful when a zone only offers part of the illustrated menu.
+const served=()=>Object.keys(plates).filter(cat=>restaurants.some(r=>r.dishes.some(d=>
+    matching([d.name,d.keywords,d.group,r.name].join(' '),cat))));
+function seeAll(kind){
+    const value=kind==='value';
+    const choices=value?restaurants.filter(r=>r.open).flatMap(r=>r.dishes.filter(d=>d.available&&d.price<150).map(d=>({r,d}))).sort((a,b)=>a.d.price-b.d.price):served();
+    const grid=choices.map(entry=>{
+        if(!value)return `<a href="#search/${encodeURIComponent(entry)}">${plate(entry)}${entry}</a>`;
+        const {r,d}=entry;
+        return `<a href="#menu/${r.id}/${d.id}">${picture(d.photo,d.name)}${d.name}<b>₹${d.price}</b></a>`;
+    }).join('');
+    dialog(value?'Under ₹150':'Explore all food','<div class="browse-all">'+grid+'</div>');
+}
+const allFood=kind=>button('seeAll:'+kind,kind==='value'?'See all under ₹150':'See all categories',icon('arrow')+'See all','all-food');
 function categoryStrip(){
-    // Keep shortcuts useful when a zone only offers part of the illustrated menu.
-    const available=Object.keys(plates).filter(cat=>restaurants.some(r=>r.dishes.some(d=>
-        matching([d.name,d.keywords,d.group,r.name].join(' '),cat))));
+    const available=served();
     if(!available.length)return '';
-    return `<div class="categories">${available.map(cat=>
-        `<a href="#search/${cat}">${plate(cat)}${cat}</a>`).join('')}</div>`;
+    return `<food-arc class="categories">${available.map(cat=>
+        `<a href="#search/${cat}">${plate(cat)}${cat}</a>`).join('')}${allFood('categories')}</food-arc>`;
 }
 // A short shelf of small prices, two dishes a kitchen at most.
 function bargains(){
     const seen={};
     const list=restaurants.filter(r=>r.open).flatMap(r=>r.dishes.filter(d=>d.available&&d.price<150&&d.photo).map(d=>({r,d})))
         .sort((a,b)=>a.d.price-b.d.price).filter(({r})=>(seen[r.id]=(seen[r.id]||0)+1)<3).slice(0,10);
-    return list.length<4?'':`<section class="shelf"><h2>Under ₹150</h2><div class="shelf-row">${list.map(({r,d})=>`<a href="#menu/${r.id}/${d.id}">${picture(d.photo,d.name)}<strong>${d.name}</strong><span>${r.name}</span><b>₹${d.price}</b></a>`).join('')}</div></section>`;
+    return list.length<4?'':`<section class="shelf"><h2>Under ₹150</h2><div class="shelf-row">${list.map(({r,d})=>`<a href="#menu/${r.id}/${d.id}">${picture(d.photo,d.name)}<strong>${d.name}</strong><span>${r.name}</span><b>₹${d.price}</b></a>`).join('')}${allFood('value')}</div></section>`;
+}
+function discoveryBar(){
+    const categories=served().slice(0,3);
+    const hints=categories.length===3?'<span aria-hidden="true" class="hints">'+[...categories,categories[0]].map(cat=>'<span>“'+cat+'”</span>').join('')+'</span>':'a dish';
+    return `<div class="dock discover">
+        <a href="#search" aria-label="Search restaurants or dishes" class="searchbox fake">${icon('search')}<span>Search</span> ${hints}</a>
+        <button class="pick-one" type="button" data-do="ask" aria-label="Choose for me">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M10 2Q11 12 20 13Q11 14 10 23Q9 14 1 13Q9 12 10 2M19 0Q19 5 24 6Q19 6 19 11Q18 6 14 6Q18 5 19 0"/></svg>
+          Pick for me
+        </button>
+    </div>`;
 }
 function home() {
     const places = sortBy(restaurants.filter(r=>qualifies(r,homeFilters)),homeFilters);
     return `${header()}
-        <div class="dock"><a href="#search" class="searchbox fake">${icon('search')}Search restaurants or dishes</a></div>
-        ${logoRoad()}
+        ${discoveryBar()}
+        ${lead(restaurants)}
+        <div id="live-order">${liveCard()}</div>
         ${categoryStrip()}
         <div id="again">${againShelf()}</div>
         ${bargains()}
-        ${funRow()}
         <div class="line nearby"><h1>Restaurants near you</h1><span>${places.length} ${places.length===1?'place':'places'}</span></div>
         ${filters()}
         <div class="listing">${places.map(card).join('')||blank('No nearby matches','Try removing a filter.')}</div><div id="bag">${cartBar()}</div>${navigation()}`;
@@ -265,6 +287,12 @@ function home() {
 function field(text, placeholder) {
     return `<div class="searchbox">${icon('search')}<input id="query" type="search" value="${esc(text)}" aria-label="${placeholder}" placeholder="${placeholder}" autocomplete="off" spellcheck="false">
       ${button('clear','Clear search',icon('close'),'clear'+(text?'':' hide'))}</div>`;
+}
+let recent=[];
+function recentSearches(){
+    if(!signedIn||!recent.length)return '';
+    return `<section class="recents"><div class="line"><h2>Recent searches</h2><button data-do="forgetSearch">Clear</button></div>
+        <div class="queries">${recent.map(q=>`<a href="#search/${encodeURIComponent(q)}">${icon('clock')}${esc(q)}</a>`).join('')}</div></section>`;
 }
 function searchPage() {
     return `<div class="dock searchline">${button('back','Go back',icon('back'),'round')}${field(query,'Search restaurants or dishes')}</div>
@@ -287,7 +315,7 @@ function searchResults() {
         ${picture(d.photo,d.name)}
         <div><h3>${d.name}</h3><p>${r.name}</p>${r.open?`<p class="meta"><span>${icon('clock')}${duration(r)}</span></p>`:rating(r)}</div><strong>₹${d.price}</strong>
       </a></article>`).join('') : sortBy(places,searchFilters).map(card).join('');
-    return `${query?'':categoryStrip()}<div class="tabs">${tabs.map(([id,name,n])=>`<button data-do="tab:${id}" aria-pressed="${tab===id}">${name} (${n})</button>`).join('')}</div>
+    return `${query?'':recentSearches()+categoryStrip()}<div class="tabs">${tabs.map(([id,name,n])=>`<button data-do="tab:${id}" aria-pressed="${tab===id}">${name} (${n})</button>`).join('')}</div>
         ${filters()}<div class="listing ${tab}">${list||blank('No matches found','Try a different dish or restaurant.','reset','Reset search')}</div>${tab==='dishes'&&results.length>resultsLimit?cmd('loadMore','More dishes','secondary'):''}`;
 }
 function counter(d) {
@@ -338,15 +366,13 @@ function menuItems() {
     </article>`).join('')||blank('No dishes found','Try another search or filter.','reset','Show all dishes')}</div>`}`;
 }
 function cartBar() {
-    return quantity() ? `<a class="cta" href="#cart">${courier(quantity())}<b>${countText(quantity())}<span>₹${total()}</span></b><strong>View cart ${icon('arrow')}</strong></a>` : '';
+    return quantity() ? `<a class="cta" href="#cart">${him('mini','parcel')}<b>${countText(quantity())}<span>₹${total()}</span></b><strong>View cart ${icon('arrow')}</strong></a>` : '';
 }
 const pageTitle = name => `<div class="page-title">${button('back','Go back',icon('back'),'round')}<h1>${name}</h1>${profileButton()}</div>`;
-// The tins drop into place when the cart opens, not on every change to it.
-let packed=false;
 function cart(){
-    return pageTitle('Your cart')+(!quantity()?blank('Your cart is empty','Choose a dish, or let him find you one.','home','Browse restaurants',pair('wait'),findOne):`
-        <section class="basket${packed?'':' fresh'}" style="--n:${items().length}"><i class="handle" aria-hidden="true"></i><h2>${spot(state.store)?.name||'Your items'}</h2>
-        ${items().map((d,i)=>`<div class="order-item" style="--i:${i}">${picture(d.photo,d.name)}<div><h3>${d.name}</h3>${d.detail?'<p>'+esc(d.detail)+'</p>':''}<b>₹${d.price*d.qty}</b></div>
+    return pageTitle('Your cart')+(!quantity()?blank('Your cart is empty','Choose a dish, or let him find you one.','home','Browse restaurants',him('carry'),findOne):`
+        <section class="basket"><h2>${spot(state.store)?.name||'Your items'}</h2>
+        ${items().map((d,i)=>`<div class="order-item">${picture(d.photo,d.name)}<div><h3>${d.name}</h3>${d.detail?'<p>'+esc(d.detail)+'</p>':''}<b>₹${d.price*d.qty}</b></div>
         <span class="stepper">${button('less:'+i,'Remove one '+d.name,icon('minus'))}<b>${d.qty}</b>${button('more:'+i,'Add one '+d.name,icon('plus'))}</span></div>`).join('')}
         <a class="more" href="#menu/${state.store}">${icon('plus')}Add more dishes</a></section>
                 <section class="box where"><div><h3>Deliver to ${esc(state.addressLabel||"")||locations[0]}</h3><p>${esc(state.address.line)}, ${esc(state.address.landmark)}</p></div>
@@ -357,7 +383,7 @@ let payWith='cash';
 function payBar(){
     if(!payWith||!quote)return '';
     const cash=payWith==='cash';
-    return button('pay:'+payWith,(cash?'Place cash order · ₹':'Pay online · ₹')+quote.total,orderSlide(cash?'Slide to order':'Slide to pay','₹'+quote.total),'slide')+doorstep;
+    return button('pay:'+payWith,(cash?'Place cash order · ₹':'Pay online · ₹')+quote.total,orderSlide(cash?'Slide to order':'Slide to pay','₹'+quote.total),'slide');
 }
 async function priceCart(){
     quote=null;
@@ -403,7 +429,7 @@ async function showReviews(path){
     try{await page();}catch(error){if(feed.isConnected)feed.textContent='Reviews are unavailable. Try again.';throw error;}
 }
 function writeReview(id){
-    dialog('Review your order',`<form id="review" data-order="${esc(id)}"><div class="verdict">${pair('wait')}</div>
+    dialog('Review your order',`<form id="review" data-order="${esc(id)}"><div class="verdict">${him('shrug')}</div>
         <fieldset class="score"><legend>How was the food?</legend>
         ${[1,2,3,4,5].map(n=>`<label><input type="radio" name="stars" value="${n}" aria-label="${n} stars" required><span>★</span></label>`).join('')}
         </fieldset>
@@ -423,7 +449,7 @@ async function historyList(){
         <p>${o.itemCount?countText(o.itemCount)+', ':''}${day(o.createdAt)}</p><small>${city}, ${o.orderId}</small></div></a>
         <div class="line"><b class="tag">${esc(stages[o.status]||o.status.replaceAll('_',' '))}</b>${isLive(o)?button('follow:'+id,'Track order','Track','pill'):shop?button('repeat:'+id,'Order again from '+shop.name,icon('repeat')+'Order again','pill'):''}</div></article>`;
     }).join('')||
-        blank('No orders yet','Your orders will appear here.','home','Browse restaurants',pair('wait'),findOne);
+        blank('No orders yet','Your orders will appear here.','home','Browse restaurants',him('carry'),findOne);
     // Checked every few seconds, drawn only when something changed.
     if($('#history').dataset.shown!==html){$('#history').innerHTML=html;$('#history').dataset.shown=html;}
 }
@@ -438,7 +464,6 @@ async function tracking(){
     const live=['picked_up','on_the_way'].includes(o.status),phone=/^[+\d ]+$/.test(o.rider?.phone||'')?o.rider.phone:'';
     const html=`<div ${o.status==='delivered'?'data-delivered':''}>${tripView(o,esc)}
       ${o.deliveryCode?`<section class="hand"><div><h3>Delivery code</h3><p>Share it only when the food is in your hands.</p></div><div class="code"><b>${esc(o.deliveryCode)}</b></div></section>`:''}
-      ${isLive(o)?'<section class="box wait-game"><div><h3>Hungry and waiting?</h3><p>Ride over some potholes.</p></div>'+cmd('gaddha','Play')+'</section>':''}
       ${o.rider&&(live||o.status==='ready')?`<section class="hand rider"><span class="face" aria-hidden="true">${esc((o.rider.name||'R').slice(0,1).toUpperCase())}</span><div><h3>${esc(o.rider.name)}</h3><p>Your rider</p></div>${phone?`<a class="ring" href="tel:${esc(phone)}" aria-label="Call ${esc(o.rider.name)}">Call</a>`:''}</section>`:''}
       ${o.status==='delivered'?'<section class="box">'+(o.review?'<h3>Your review</h3>'+reviewCard(o.review):cmd('review:'+id,'Review your order','primary'))+'</section>':''}
       <section class="box"><div class="line"><h2>${esc(o.restaurant.name)}</h2><b>₹${o.total}</b></div><p>${o.orderId}, ${city}</p>
@@ -464,13 +489,10 @@ function dialog(title, html) {
 function choices(title,action,options,chosen) {
     dialog(title,options.map(([key,label])=>button(action+':'+key,label,label+(key===chosen?icon('check'):''),'option')).join(''));
 }
-// ── The logo and the stick man ── Both answer the same question: where is my
-// food? With an order running the logo opens it. Otherwise he goes and finds
-// something that suits the hour, from a kitchen that is open now.
-const findOne=cmd('ask','Find me something','pill');
+const findOne=cmd('ask','Choose for me','pill');
 let past=[],again=null;
-let live=null,liveAt=0,picked=null,handed=null;
-const logoRoad=()=>scene(live,live&&stages[live.status]);
+let live=null,liveAt=0,picked=null;
+const liveCard=()=>signedIn&&live?now(live,stages[live.status],esc(live.restaurantName)):'';
 async function watchLive(){
     if(!signedIn||document.hidden||Date.now()-liveAt<(live?9000:30000))return;
     liveAt=Date.now();
@@ -479,19 +501,23 @@ async function watchLive(){
         const rows=(await api('/orders/mine')).orders;
         if(!signedIn)return;
         const shelf=againShelf();
-        past=rows;
+        past=rows.sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt));
         if(view==='home'&&$('#again')&&againShelf()!==shelf)$('#again').innerHTML=againShelf();
         live=rows.filter(isLive).sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt))[0]||null;
-        if(was!==live?.orderId+live?.status&&view==='home'&&$('.scene'))$('.scene').outerHTML=logoRoad();
+        if(was!==live?.orderId+live?.status&&view==='home'&&$('#live-order')){
+            $('#live-order').innerHTML=liveCard();
+            const update=$('#live-order .order-update');
+            if(update&&was)update.textContent=stages[live.status];
+        }
     }catch{/* Home works without it. */}
 }
 // ── Order again ── The same dishes at today's prices.
 const shopOf=o=>restaurants.find(r=>r.name===esc(o.restaurantName));
 function againShelf(){
     const met=new Set(),list=past.filter(o=>o.status==='delivered'&&shopOf(o)?.open&&!met.has(o.restaurantName)&&met.add(o.restaurantName)).slice(0,6);
-    return !list.length?'':'<section class="shelf"><h2>Order again</h2><div class="shelf-row">'+list.map(o=>{
+    return !list.length?'':'<section class="shelf reorders"><div class="line"><h2>Order again</h2><a href="#orders">Past orders '+icon('arrow')+'</a></div><div class="shelf-row">'+list.map(o=>{
         const shop=shopOf(o);
-        return button('repeat:'+o.orderId.slice(1),'Order again from '+shop.name,picture(shop.dishes[0]?.photo,shop.name)+'<span><strong>'+shop.name+'</strong><small>'+(o.itemCount?countText(o.itemCount)+', ':'')+'₹'+o.total+'</small></span>'+icon('repeat'),'usual');
+        return button('repeat:'+o.orderId.slice(1),'Order again from '+shop.name,picture(shop.dishes[0]?.photo,shop.name)+'<span><strong>'+shop.name+'</strong><small>'+(o.itemCount?countText(o.itemCount)+' · ':'')+'₹'+o.total+' last time'+'</small></span><b>'+icon('repeat')+'Reorder</b>','usual');
     }).join('')+'</div></section>';
 }
 async function repeat(id){
@@ -540,30 +566,25 @@ function choose(){
     const onlyVeg=view==='menu'?veg:homeFilters.veg;
     const all=(view==='menu'?[current]:restaurants).filter(r=>r.open).flatMap(r=>r.dishes.filter(d=>d.available&&d.photo&&(!onlyVeg||d.veg)).map(d=>({r,d})));
     for(let i=all.length;i>1;){const j=Math.floor(Math.random()*i--);[all[i],all[j]]=[all[j],all[i]];}
-    // What suits the hour comes first. A short menu goes round the plate twice.
-    const fits=({d})=>suits().test(d.name+' '+d.group),list=[...all.filter(fits),...all.filter(x=>!fits(x))].slice(0,8);
-    while(list.length&&list.length<6)list.push(...list.slice(0,6-list.length));
-    return list;
+    // What suits the hour comes first.
+    const fits=({d})=>suits().test(d.name+' '+d.group);
+    return [...all.filter(fits),...all.filter(x=>!fits(x))].slice(0,12);
 }
-let plateOf=null;
+let offers=[];
 function suggest(){
     if(!zone)return;
-    const list=choose();
-    if(!list.length)return notify('No kitchen is taking orders right now.');
-    picked=null;
-    dialog('Spin the thali','<div class="thali"></div><div class="found" aria-live="polite"><p>He’s picking one for you</p></div>');
-    plateOf=thali($('.thali'),list,d=>picture(d.photo,d.name),next=>{
-        picked=next;
-        const {r,d}=next;
-        $('.found').innerHTML=`<h3>${d.name}</h3><p>${r.name}, ${duration(r)}</p>${cmd('pickAdd','Add to cart · ₹'+d.price,'primary')}
-        <div class="line">${cmd('pickNext','Spin again','pill')}${view==='menu'?'':`<a class="pill" href="#menu/${r.id}/${d.id}">See the menu</a>`}</div>`;
-    });
+    offers=choose();
+    if(!offers.length)return notify('No kitchen is taking orders right now.');
+    dialog('How about this?','<div class="found" aria-live="polite"></div>');
+    another();
 }
-function ask(){
-    if(!signedIn)signIn();
-    else if(live)location.hash='track/'+live.orderId.slice(1);
-    else suggest();
+function another(){
+    picked=offers.shift();offers.push(picked);
+    const {r,d}=picked;
+    $('.found').innerHTML=`${picture(d.photo,d.name).replace('loading="lazy"','')}<h3>${d.name}<b>₹${d.price}</b></h3><p>${r.name}, ${duration(r)}</p>${cmd('pickAdd','Add to cart','primary')}
+        <div class="line">${offers.length>1?cmd('pickNext','Show another','pill'):''}${view==='menu'?'':`<a class="pill" href="#menu/${r.id}/${d.id}">See the menu</a>`}</div>`;
 }
+function ask(){if(signedIn)suggest();else signIn();}
 async function addFrom(r,id){
     await run(async()=>{
         current=r;
@@ -571,21 +592,10 @@ async function addFrom(r,id){
         if(!r.open||!d?.available)return notify((d?.name||'This dish')+' isn’t available right now.');
         btnForDish(id);
     });
-    handed=null;
 }
 // The first of these photos that is on the screen now.
 const seen=where=>[...app.querySelectorAll(where)].find(n=>{const b=n.getBoundingClientRect();return b.width&&b.bottom>90&&b.top<innerHeight-90&&b.right>0&&b.left<innerWidth;});
 // What he can be dropped on, what he says over it, and what he then does.
-meet(app,{tap:logo=>logo?ask():suggest(),target(under){
-    const dish=under.closest('.dish[id^="dish-"]'),link=under.closest('a[href^="#menu/"]');
-    if(!dish&&!link)return null;
-    const [,shopId,dishId]=(link?.hash||'').split('/'),r=dish?current:spot(shopId),id=dish?dish.id.slice(5):dishId,d=r?.dishes.find(d=>d.id===id);
-    if(!r)return null;
-    const node=dish||(d?link:link.closest('.restaurant')||link),photo=node.querySelector('.photo');
-    if(!d)return {node,say:'Open the menu',drop(){lift(photo);location.hash='menu/'+r.id;}};
-    if(dish&&!dish.querySelector('.control button'))return null;
-    return {node,say:'I’ll get this',drop(){handed=[photo,photo.getBoundingClientRect()];addFrom(r,d.id);}};
-}});
 function refreshMenu() {
     $('#groups').innerHTML=groupTabs();
     $('#dishes').innerHTML=menuItems();
@@ -597,7 +607,7 @@ function changeQty(id,delta,extra={}){
     }
     const d=current.dishes.find(d=>d.id===id);
     if(delta>0&&d.maxQty&&state.lines.filter(l=>l.id===id).reduce((n,l)=>n+l.qty,0)>=d.maxQty)return notify('Maximum '+d.maxQty+' per order.');
-    if(delta>0)toss(...(handed||[$('#dish-'+CSS.escape(id)+' .photo')]));
+    if(delta>0)added(!quantity());
     const match=state.lines.find(l=>l.id===id&&l.detail===extra.detail);
     if(match)match.qty+=delta;
     else if(delta>0)state.lines.push({id,qty:1,price:d.price,photo:d.photo,name:d.name,...extra});
@@ -621,8 +631,8 @@ function options(id){
 function render(){
     app.className=view;
     app.innerHTML=({home,search:searchPage,menu,cart,orders,track})[view]();
-    packed=view==='cart';
-    if(view==='home'){enableDishRows(app);opening(app);watchLive();}
+
+    if(view==='home'){enableDishRows(app);opening(true);watchLive();}
     dispatchEvent(new Event('scroll'));
     if(view==="cart"&&quantity())priceCart();
     if(view==="orders")run(historyList);
@@ -679,7 +689,7 @@ function searchValue(value) {
 app.addEventListener('input',e=>{if(e.target.id==='query') searchValue(e.target.value);});
 sheet.addEventListener('change',e=>{
     // The two of them feel what you felt about the food.
-    if(e.target.name==='stars')$('.verdict').innerHTML=pair(e.target.value>3?'joy':e.target.value<3?'sleep':'wait');
+    if(e.target.name==='stars')$('.verdict').innerHTML=him(e.target.value>3?'five':e.target.value<3?'oops':'phone');
 });
 app.addEventListener('change',e=>{if(e.target.name==='pay'&&$('#pay')){payWith=e.target.value;$('#pay').innerHTML=payBar();}});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='query')e.target.blur();});
@@ -693,7 +703,12 @@ sheet.addEventListener('click',event=>{
 document.addEventListener('click', async e=>{
     const link=e.target.closest('a');
     if(link){
-        if(link.hash.startsWith('#menu/'))lift(link.querySelector('.photo')||link.closest('.restaurant')?.querySelector('.photo'));
+        if(link.closest('.browse-all'))sheet.close();
+        if(view==='search'&&link.hash.startsWith('#menu/')&&query.trim()){
+            const term=query.trim();
+            recent=[term,...recent.filter(q=>q.toLowerCase()!==term.toLowerCase())].slice(0,6);
+        }
+        if(link.hash.startsWith('#menu/'))press(link.querySelector('.photo')||link.closest('.restaurant')?.querySelector('.photo'));
         if(link.hash===location.hash){sheet.close();window.scrollTo(0,0);if(view==='search')$('#query').focus();}
         return;
     }
@@ -701,19 +716,19 @@ document.addEventListener('click', async e=>{
     if(!btn) return;
     const [act,arg]=btn.dataset.do.split(':');
     const f=view==='home'?homeFilters:searchFilters;
-    // The dish flies off the plate, so note where it was before the sheet goes.
-    if(act==='pickAdd'){const photo=plateOf.photo();if(photo)handed=[photo,photo.getBoundingClientRect()];}
-    if(sheet.open&&!['pickNext','wear','surprise'].includes(act))sheet.close();
+    if(sheet.open&&act!=='pickNext')sheet.close();
     switch(act){
         case 'ask':ask();break;
-        case 'wardrobe':dialog('Dress him up',wardrobe());break;
-        case 'wear':dressIn(...arg.split('.'));fitted(sheet);break;
-        case 'surprise':surprise();fitted(sheet);break;
-        case 'gaddha':dialog('Gaddha Run',gaddha());play($('.run'));break;
+        case 'breakfast':
+            dialog('Free surprise breakfast','<p>Walk 3,000 steps to unlock a breakfast picked for you.</p><p>This preview doesn’t count steps or issue rewards.</p>'+cmd('dismiss','Got it','primary'));break;
+        case 'seeAll':seeAll(arg);break;
+        case 'feature':btn.closest('farzii-offers')?.show(arg);break;
+        case 'trackLive':if(live)location.hash='track/'+live.orderId.slice(1);break;
+        case 'forgetSearch':recent=[];$('.recents')?.remove();break;
         case 'follow':location.hash='track/'+arg;break;
         case 'repeat':await repeat(arg);break;
         case 'repeatNow':fillAgain();break;
-        case 'pickNext':plateOf.spin();break;
+        case 'pickNext':another();break;
         case 'pickAdd':await addFrom(picked.r,picked.d.id);break;
         case 'loadMore':resultsLimit+=40;$('#results').innerHTML=searchResults();break;
         case 'back': goBack(); break;
@@ -740,6 +755,12 @@ document.addEventListener('click', async e=>{
             if(view==='search'){query='';rememberQuery();searchFilters={};}
             if(view==='menu'){section='Popular';veg=false;menuQuery='';}
             render();break;
+        case 'keep':{
+            const r=spot(arg),kept=state.favourites.includes(arg);
+            state.favourites=kept?state.favourites.filter(id=>id!==arg):[...state.favourites,arg];
+            save();btn.classList.toggle('saved',!kept);btn.setAttribute('aria-label',(kept?'Save ':'Remove ')+r.name);
+            notify(kept?'Removed from favourites':'Saved to favourites');break;
+        }
         case 'favourite':
             if(state.favourites.includes(current.id))state.favourites=state.favourites.filter(id=>id!==current.id);
             else state.favourites.push(current.id);
@@ -789,7 +810,7 @@ async function checkout(method){
     if(details)await saveContact({recipient:details.querySelector('[name=recipient]').value,phone:details.querySelector('[name=phone]').value});
     const {order}=await api('/orders',{restaurantId:state.store,address:state.address,phone:contact.phone,lines:orderLines(),paymentMethod:method,note:$('[name=note]')?.value});
     state.lines=[];state.store='';
-    liveAt=0;save();location.hash='track/'+order.orderId.slice(1);
+    live=null;liveAt=0;save();location.hash='track/'+order.orderId.slice(1);
 }
 let saved=[];
 async function addressForm(edit=null){
@@ -893,7 +914,7 @@ function signIn(){
     app.innerHTML=welcome(storage.getItem('signedOut'),cmd('signIn','Start with sample data','primary'));
 }
 function signOut(){
-    signedIn=false;++menuRequest;
+    signedIn=false;recent=[];++menuRequest;
     storage.clear();storage.setItem('signedOut','1');
     state=contact=zone=live=null;past=[];restaurants=[];
     history.replaceState(null,'',location.pathname);
@@ -921,7 +942,7 @@ history.scrollRestoration='manual';
 window.addEventListener('hashchange',()=>{
     if(!signedIn||!state)return;
     const left=view==='menu'&&current?.id;
-    if(left)lift(seen('.hero .photo'));
+    if(left)press(seen('.hero .photo'));
     morph(visit,()=>view==='menu'?seen('.hero .photo'):left?seen('a[href^="#menu/'+CSS.escape(left)+'/"] .photo'):null);
 });
 setInterval(()=>{
@@ -934,5 +955,5 @@ setInterval(()=>{
 setInterval(()=>{if(signedIn&&!document.hidden&&state?.address&&!busy&&!sheet.open&&['menu','home'].includes(view)&&!$('#query:focus'))run(async()=>{
     await loadMenu(state.address);current=spot(current?.id);if(view==='menu'&&!current)view='home';render();
 });},45000);
-daylight();wear();showBuddy(true);
+
 if(storage.getItem('signedOut'))signIn();else run(enter);
