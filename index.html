@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Farzii Partner</title>
+<title>Farzii</title>
 <link rel="icon" href="data:,">
 <style>
 @font-face{font-family:Outfit;src:url(media/outfit.woff2) format("woff2");font-weight:100 900}
@@ -23,16 +23,18 @@ button{font:inherit;font-weight:600;color:inherit;border:0;border-radius:40px;mi
 nav [aria-pressed=true]{background:#27110a;color:#fff}
 .tools button{background:#fff}
 button:focus-visible{outline:3px solid #27110a;outline-offset:2px}
+#customer .status{color:#fff}
 #codes{margin:0;text-align:center;min-height:1.4em}
 #codes b{font-size:18px;letter-spacing:.08em}
-@media(min-width:960px){nav{display:none}}
-@media(max-width:959px){figure:not(.on){display:none}}
+@media(min-width:1180px){nav{display:none}}
+@media(max-width:1179px){figure:not(.on){display:none}}
 </style>
 </head>
 <body>
-<nav aria-label="Which app to show"><button type="button" data-show="rider" aria-pressed="true">Rider</button><button type="button" data-show="kitchen" aria-pressed="false">Kitchen</button></nav>
+<nav aria-label="Which app to show"><button type="button" data-show="customer" aria-pressed="true">Customer</button><button type="button" data-show="rider" aria-pressed="false">Rider</button><button type="button" data-show="kitchen" aria-pressed="false">Kitchen</button></nav>
 <div id="phones">
-<figure id="rider" class="on"><div class="phone"><div class="screen"><span class="status" aria-hidden="true"></span><iframe title="Rider" allow="autoplay" src="app.html?as=rider&amp;frame"></iframe></div></div></figure>
+<figure id="customer" class="on"><div class="phone"><div class="screen"><span class="status" aria-hidden="true"></span><iframe title="Customer" allow="autoplay; geolocation" src="customer/index.html?frame"></iframe></div></div></figure>
+<figure id="rider"><div class="phone"><div class="screen"><span class="status" aria-hidden="true"></span><iframe title="Rider" allow="autoplay" src="app.html?as=rider&amp;frame"></iframe></div></div></figure>
 <figure id="kitchen"><div class="phone"><div class="screen"><span class="status" aria-hidden="true"></span><iframe title="Kitchen" allow="autoplay" src="app.html?as=kitchen&amp;frame"></iframe></div></div></figure>
 </div>
 <p id="codes" role="status"></p>
@@ -41,7 +43,7 @@ button:focus-visible{outline:3px solid #27110a;outline-offset:2px}
 import {addOrder,reset,customerCodes} from './sample-api.js';
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 // The phones keep their true shape and shrink as a whole to fit the window.
-const fit=()=>{const two=innerWidth>=960;document.body.style.setProperty('--k',Math.max(.5,Math.min(1,(innerHeight-(two?150:205))/868,(innerWidth-(two?80:36))/(two?868:414))));};
+const fit=()=>{const all3=innerWidth>=1180;document.body.style.setProperty('--k',Math.max(.5,Math.min(1,(innerHeight-(all3?150:205))/868,(innerWidth-(all3?120:36))/(all3?1322:414))));};
 fit();addEventListener('resize',fit);
 for(const b of all('[data-show]'))b.onclick=()=>{for(const o of all('[data-show]')){o.setAttribute('aria-pressed',o===b);$('#'+o.dataset.show).classList.toggle('on',o===b);}};
 // The customer's side of the last step. Only the customer has this in the real app.

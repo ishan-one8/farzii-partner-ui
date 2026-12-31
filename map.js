@@ -128,7 +128,7 @@ function tile(z,x,y,done){
             entry.map=parse(new Uint8Array(await reply.arrayBuffer()));
             failedAt=0;done(true);
         }catch{
-            store.delete(key);if(!failedAt)address=undefined;
+            store.delete(key);address=undefined;
             failedAt=Date.now();done(false);
         }
     })();
@@ -149,7 +149,7 @@ export function createMap(){
         '<p class="map-note" role="status" hidden>Street map didn’t load</p><small class="credit">© OpenStreetMap, OpenMapTiles, OpenFreeMap</small>';
     const canvas=el.querySelector('canvas'),pen=canvas.getContext('2d',{alpha:false}),group=el.querySelector('.map-route g');
     const pins=[el.querySelector('.kitchen-pin'),el.querySelector('.home-pin'),el.querySelector('.me-pin')];
-    let w=0,h=0,dpr=1,cam={x:.5,y:.5,z:12},spots=[],line=[],key='',me=null,frame=0,flight=0,drawn=null,cost=0,drawnAt=0;
+    let w=0,h=0,dpr=1,cam={x:.5,y:.5,z:12},spots=[],line=[],key='',me=null,frame=0,flight=0,drawn=null,cost=0,drawnAt=0,watch=null;
     let pad={top:20,right:20,bottom:20,left:20},close='route',wide='route',free=false,retry=0;
 
     const px=()=>SIZE*2**cam.z;
@@ -160,6 +160,8 @@ export function createMap(){
         const left=cam.x*many-w/2/size,top=cam.y*many-h/2/size;
         for(let x=Math.floor(left);x<=left+w/size;x++)for(let y=Math.floor(top);y<=top+h/size;y++){
             const map=y>=0&&y<many&&tile(deep,((x%many)+many)%many,y,arrived);
+            // A map kept from last time never "arrives", so say it is here.
+            if(map&&watch&&!watch.seen){watch.seen=true;setTimeout(()=>watch.loaded(true));}
             if(map)tiles.push({map,x:(x-left)*size,y:(y-top)*size});
         }
         const on=(t,up=0)=>pen.setTransform(dpr*unit,0,0,dpr*unit,dpr*t.x,dpr*(t.y-up));
@@ -232,6 +234,7 @@ export function createMap(){
         frame=0;
         if(!w||!h||!el.isConnected)return;
         overlay();
+        if(watch&&(cam.x!==watch.x||cam.y!==watch.y)){watch.x=cam.x;watch.y=cam.y;watch.moving();}
         const now=performance.now();
         if(drawn&&cost>13&&now-drawnAt<110&&(flight||grip.size)){
             const k=2**(cam.z-drawn.z);
@@ -244,6 +247,7 @@ export function createMap(){
     const ask=()=>{frame||=requestAnimationFrame(render);};
     let coming;
     function arrived(ok){
+        watch?.loaded(ok);
         el.querySelector('.map-note').hidden=ok;
         clearTimeout(coming);coming=setTimeout(ask,ok?30:9000);
     }
@@ -364,6 +368,29 @@ export function createMap(){
         },
         whole(){close=wide;settle(700);},
         zoom(by){const from={...cam};zoomAt(by);const to={...cam};cam=from;moved();fly(to,260);},
+        // Choosing a place: the map moves under a pin that stays in the middle.
+        pick(p,see){
+            if(see)watch=see;
+            // The map failed a moment ago: say so now, and look again shortly.
+            if(see&&Date.now()-failedAt<8000){setTimeout(()=>see.loaded(false));setTimeout(ask,8100);}
+            const to={...world(p),z:Math.max(16,w?cam.z:0)};
+            free=true;el.classList.remove('moved');
+            if(w&&!see)fly(to,900);else{cam=to;ask();}
+        },
+        centre:()=>({lat:Math.atan(Math.sinh(Math.PI*(1-2*cam.y)))*180/Math.PI,lng:cam.x*360-180}),
+        // The nearest street and neighbourhood that the map has a name for.
+        about(){
+            const many=2**DEEPEST,metre=1/(40075016*Math.cos(Math.atan(Math.sinh(Math.PI*(1-2*cam.y))))),near={street:[120*metre],place:[2500*metre]};
+            const check=(kind,label,x,y)=>{const d=Math.hypot(x-cam.x,y-cam.y);if(d<near[kind][0])near[kind]=[d,label];};
+            for(const [id,{map}] of store){
+                const [z,x,y]=id.split('/').map(Number);
+                if(!map||z!==DEEPEST||Math.abs(x-cam.x*many)>3||Math.abs(y-cam.y*many)>3)continue;
+                const at=(a,b)=>[(x+a/UNITS)/many,(y+b/UNITS)/many];
+                for(const p of map.places)if(p.rank>=0)check('place',p.label,...at(p.x,p.y));
+                for(const {label,line} of map.names)for(const p of line)check('street',label,...at(...p));
+            }
+            return {street:near.street[1],place:near.place[1]};
+        },
         me(p){me=world(p);pins[2].hidden=false;close='me';settle(900);},
         stop(){removeEventListener('online',online);cancelAnimationFrame(flight);cancelAnimationFrame(frame);clearTimeout(coming);clearTimeout(retry);el.remove();}
     };

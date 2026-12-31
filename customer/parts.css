@@ -1,0 +1,50 @@
+.pill,.secondary {border:1px solid #f1b79a;border-radius:1.6rem;padding:.62rem .9rem;background:white;color:#bc3800;font-weight:650;margin:.3rem .3rem .3rem 0;font-size:.92rem}
+.solid,.secondary:hover {color:white;background:#d43c00;border-color:#d43c00}
+.box,.staff form {display:block;margin:1rem 0;background:white;padding:1.16rem;border:1px solid #efe2da;border-radius:1.2rem;box-shadow:0 .24rem .9rem #61270008;overflow-wrap:anywhere}
+.box form {border:none;box-shadow:none;padding:0;margin:0}
+.box p,dialog p,.staff p {color:#60564e;margin:.58rem 0;line-height:1.5}
+.box h3 {margin-bottom:.56rem}
+.box .line {gap:.6rem}
+.accent,.warning {color:#c63a00}
+.tag {display:inline-block;color:#783900;background:#fff0cb;border-radius:.7rem;padding:.33rem .55rem;font-size:.86rem;text-transform:capitalize}
+.code {display:flex;align-items:center;justify-content:space-between;padding:1rem;margin:.9rem 0 .6rem;background:#fff0e6;border-radius:.8rem}
+.code b {font-size:1.8rem;letter-spacing:.22em;color:#b43a00}
+.secondary {width:100%;border-radius:1rem;margin-top:.6rem;padding:.85rem}
+.box label,dialog label,.staff label {display:block;font-size:.91rem;font-weight:600;margin:.8rem 0}
+.box input,select,textarea,.staff input,dialog input {font:inherit;width:100%;padding:.82rem;border-radius:.75rem;border:1px solid #dfd5d0;background:#fff;color:#201916;display:block;margin:.3rem 0;font-weight:400}
+dialog input[type=radio],dialog input[type=checkbox]{display:inline-block;width:auto;accent-color:var(--orange)}
+textarea,pre {font: .86rem/1.4 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.roles,.pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.34rem}
+.roles .pill {font-size:.88rem;border-radius:.9rem;min-height:3.15rem;margin:0}
+summary {cursor:pointer;font-weight:660;padding:1rem 0}
+#sheet {max-height:88dvh;overflow:auto}
+#toast {white-space:normal;max-width:92%;width:max-content}
+#app.staff,#app.orders,#app.track,#app.cart {max-width:45rem}
+.order-item .stepper {flex:none}
+.menu .add {font-size:.92rem}
+.placeholder {display:grid;place-items:center;width:100%;height:100%;color:#ae5126;background:#fce8d9;font-size:2rem}
+
+#app.home .restaurant{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;min-width:0
+}
+.restaurant-link{min-width:0;overflow-wrap:anywhere}
+.restaurant-link .meta{flex-wrap:wrap}
+#app.home .restaurant .tiles{
+    --dish-gap:.39rem;
+    grid-column:1/-1;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;
+    grid-template-columns:none;grid-auto-flow:column;gap:var(--dish-gap);
+    grid-auto-columns:calc((100% - 2 * var(--dish-gap)) / 3);
+    scroll-snap-type:x mandatory;scrollbar-width:none
+}
+@media(min-width:760px){#app.home .restaurant .tiles{--dish-gap:.65rem}}
+.restaurant .tiles::-webkit-scrollbar{display:none}
+.restaurant .tiles>a{min-width:0;scroll-snap-align:start}
+.restaurant .tiles>a:focus-visible{outline-offset:-3px}
+.dish-controls{display:flex;align-self:center;gap:5px;padding-left:6px}
+.dish-controls button{
+    width:36px;height:36px;display:grid;place-items:center;border-radius:50%;
+    color:#bd3900;background:#fff3ec;border:1px solid #ffdac6
+}
+.dish-controls button:disabled{cursor:default;background:white;color:#adaaa8;border-color:var(--line)}
+.dish-controls button:first-child svg{transform:rotate(180deg)}
+
